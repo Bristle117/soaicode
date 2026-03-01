@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1E1712">
+  <title>VESTA</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+
+<!-- ─── HEADER ─── -->
+<header class="vesta-header">
+  <div class="vesta-header-top">
+    <span class="vesta-flame">🔥</span>
+    <div>
+      <div class="vesta-title">VESTA</div>
+      <div class="vesta-subtitle">Household Intelligence</div>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="dashboard" role="tab">Home</button>
+    <button class="tab-btn" data-tab="shopping" role="tab">Shopping</button>
+    <button class="tab-btn" data-tab="calendar" role="tab">Calendar</button>
+    <button class="tab-btn" data-tab="bills" role="tab">Bills</button>
+  </nav>
+</header>
+
+<!-- ─── MAIN ─── -->
+<main class="main-content" id="app">
+
+  <!-- Dashboard -->
+  <section class="tab-panel active" id="panel-dashboard">
+    <div class="loading">
+      <div class="spinner"></div>
+      Loading your household...
+    </div>
+  </section>
+
+  <!-- Shopping -->
+  <section class="tab-panel" id="panel-shopping">
+    <div class="loading">
+      <div class="spinner"></div>
+      Loading shopping list...
+    </div>
+  </section>
+
+  <!-- Calendar -->
+  <section class="tab-panel" id="panel-calendar">
+    <div class="loading">
+      <div class="spinner"></div>
+      Loading calendar...
+    </div>
+  </section>
+
+  <!-- Bills -->
+  <section class="tab-panel" id="panel-bills">
+    <div class="loading">
+      <div class="spinner"></div>
+      Loading bills...
+    </div>
+  </section>
+
+</main>
+
+<!-- ─── TOAST ─── -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ─── ADD EVENT MODAL ─── -->
+<div class="modal-overlay" id="modal-add-event">
+  <div class="modal">
+    <div class="modal-title">Add Event</div>
+
+    <div class="form-group">
+      <label class="form-label" for="event-title-input">What is it?</label>
+      <input type="text" class="form-input" id="event-title-input" placeholder="e.g. Dentist appointment">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="event-date-input">Date</label>
+      <input type="date" class="form-input" id="event-date-input">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="event-time-input">Time (optional)</label>
+      <input type="time" class="form-input" id="event-time-input">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeAddEventModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitAddEvent()">Add Event</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

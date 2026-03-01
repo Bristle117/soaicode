@@ -1,0 +1,36 @@
+{
+  "name": "vesta",
+  "version": "1.0.0",
+  "description": "VESTA — Household Intelligence System. Named after the Roman goddess of the hearth.",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.36.3",
+    "@supabase/supabase-js": "^2.49.1",
+    "date-fns": "^4.1.0",
+    "date-fns-tz": "^3.2.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "node-cron": "^3.0.3",
+    "node-telegram-bot-api": "^0.66.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  },
+  "keywords": [
+    "household",
+    "ai",
+    "telegram",
+    "claude",
+    "family"
+  ],
+  "author": "Murray Towers",
+  "license": "MIT"
+}
