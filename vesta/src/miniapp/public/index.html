@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1E1712" />
+  <title>VESTA</title>
+  <link rel="manifest" href="/app/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #1E1712;
+      --surface:    #2E2420;
+      --surface2:   #3A2E28;
+      --accent:     #C4714A;
+      --accent-light: #D4886A;
+      --text:       #F8F4EE;
+      --muted:      #8A7B70;
+      --gold:       #C9A96E;
+      --red:        #C44A4A;
+      --amber:      #C4944A;
+      --green:      #4AC47A;
+      --radius:     12px;
+      --radius-sm:  8px;
+      --font-head:  'Cormorant Garamond', Georgia, serif;
+      --font-body:  'DM Sans', system-ui, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    /* ── Layout ───────────────────────────────────────────────────── */
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .wordmark {
+      font-family: var(--font-head);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+      line-height: 1;
+    }
+
+    .household-name {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 400;
+      text-align: right;
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .content::-webkit-scrollbar { display: none; }
+
+    /* ── Tabs ─────────────────────────────────────────────────────── */
+    .tab-bar {
+      display: flex;
+      background: var(--surface);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .tab {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 10px 4px;
+      border: none;
+      background: none;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .tab.active { color: var(--accent); }
+    .tab-icon { font-size: 20px; }
+
+    /* ── Section headers ──────────────────────────────────────────── */
+    .section-title {
+      font-family: var(--font-head);
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 16px;
+      letter-spacing: 0.02em;
+    }
+
+    .greeting {
+      font-family: var(--font-head);
+      font-size: 28px;
+      font-weight: 400;
+      color: var(--text);
+      margin-bottom: 4px;
+      font-style: italic;
+    }
+
+    .greeting-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    /* ── Cards ────────────────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .card-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    /* ── Stat pills ───────────────────────────────────────────────── */
+    .stats-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .stat-pill {
+      flex: 1;
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-family: var(--font-head);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* ── Quick actions ────────────────────────────────────────────── */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .quick-btn {
+      background: var(--surface);
+      border: 1px solid rgba(196, 113, 74, 0.2);
+      border-radius: var(--radius-sm);
+      padding: 14px 12px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      text-align: left;
+    }
+
+    .quick-btn:hover, .quick-btn:active {
+      background: var(--surface2);
+      border-color: var(--accent);
+    }
+
+    .quick-btn-icon { font-size: 18px; display: block; margin-bottom: 6px; }
+
+    /* ── Shopping list ────────────────────────────────────────────── */
+    .shopping-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .shopping-item.bought { opacity: 0.4; }
+
+    .shopping-item.bought .item-name { text-decoration: line-through; }
+
+    .item-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+
+    .shopping-item.bought .item-check {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .item-name { font-size: 15px; color: var(--text); flex: 1; }
+    .item-qty { font-size: 12px; color: var(--muted); }
+    .item-category {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .category-header {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 16px 0 4px;
+    }
+
+    /* ── Add item form ────────────────────────────────────────────── */
+    .add-form {
+      display: flex;
+      gap: 8px;
+      padding: 12px 0;
+      position: sticky;
+      bottom: 0;
+      background: var(--bg);
+    }
+
+    .add-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .add-input:focus { border-color: var(--accent); }
+    .add-input::placeholder { color: var(--muted); }
+
+    .add-btn {
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 12px 20px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .add-btn:hover { background: var(--accent-light); }
+
+    /* ── Calendar ─────────────────────────────────────────────────── */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 20px;
+    }
+
+    .day-cell {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+      gap: 2px;
+    }
+
+    .day-cell:hover { background: var(--surface); }
+    .day-cell.today { background: var(--surface2); }
+    .day-cell.selected { background: var(--accent); }
+
+    .day-name {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .day-num {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .day-cell.today .day-num, .day-cell.selected .day-num { color: var(--accent); }
+    .day-cell.selected .day-num { color: var(--text); }
+
+    .event-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--gold); }
+
+    .event-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px;
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
+
+    .event-time-col {
+      min-width: 44px;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 500;
+      padding-top: 1px;
+    }
+
+    .event-details .event-title { font-size: 14px; font-weight: 500; }
+    .event-details .event-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* ── Bills ────────────────────────────────────────────────────── */
+    .bill-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
+
+    .bill-status {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .bill-status.overdue { background: var(--red); }
+    .bill-status.soon { background: var(--amber); }
+    .bill-status.ok { background: var(--green); }
+
+    .bill-info { flex: 1; }
+    .bill-name { font-size: 15px; font-weight: 500; }
+    .bill-due { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .bill-amount { font-size: 18px; font-weight: 600; color: var(--accent); font-family: var(--font-head); }
+
+    .bill-pay-btn {
+      background: none;
+      border: 1px solid rgba(196, 113, 74, 0.3);
+      border-radius: 6px;
+      padding: 6px 12px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .bill-pay-btn:hover { background: var(--accent); color: var(--text); }
+
+    /* ── Loading / Empty states ───────────────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+
+    .empty-icon { font-size: 36px; margin-bottom: 12px; }
+    .empty-text { font-size: 14px; line-height: 1.6; }
+
+    .loading { text-align: center; padding: 40px; color: var(--muted); font-size: 13px; }
+
+    /* ── Utility ──────────────────────────────────────────────────── */
+    .hidden { display: none !important; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .divider { height: 1px; background: rgba(255,255,255,0.06); margin: 16px 0; }
+
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface2);
+      color: var(--text);
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 13px;
+      opacity: 0;
+      transition: all 0.3s;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 1000;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- Header -->
+  <header class="header">
+    <div class="wordmark">VESTA</div>
+    <div class="household-name" id="householdName">Loading...</div>
+  </header>
+
+  <!-- Main content -->
+  <main class="content" id="mainContent">
+    <!-- Dashboard Tab -->
+    <div class="tab-panel active" id="panel-dashboard">
+      <div class="greeting" id="greeting">Good evening</div>
+      <div class="greeting-sub" id="greetingSub">Here's what's happening</div>
+
+      <div class="stats-row">
+        <div class="stat-pill">
+          <div class="stat-number" id="eventCount">—</div>
+          <div class="stat-label">Events this week</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-number" id="shoppingCount">—</div>
+          <div class="stat-label">Shopping needed</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-number" id="billCount">—</div>
+          <div class="stat-label">Bills upcoming</div>
+        </div>
+      </div>
+
+      <div class="card-label">Coming up</div>
+      <div id="upcomingEvents">
+        <div class="loading">Loading events...</div>
+      </div>
+
+      <div style="margin-top: 24px;" class="card-label">Quick actions</div>
+      <div class="quick-actions">
+        <button class="quick-btn" onclick="switchTab('shopping')">
+          <span class="quick-btn-icon">🛒</span>Shopping list
+        </button>
+        <button class="quick-btn" onclick="switchTab('calendar')">
+          <span class="quick-btn-icon">📅</span>Calendar
+        </button>
+        <button class="quick-btn" onclick="switchTab('bills')">
+          <span class="quick-btn-icon">💳</span>Bills
+        </button>
+        <button class="quick-btn" onclick="openTelegram()">
+          <span class="quick-btn-icon">🔥</span>Talk to VESTA
+        </button>
+      </div>
+    </div>
+
+    <!-- Shopping Tab -->
+    <div class="tab-panel hidden" id="panel-shopping">
+      <div class="section-title">Shopping</div>
+      <div id="shoppingList">
+        <div class="loading">Loading list...</div>
+      </div>
+      <div class="add-form">
+        <input class="add-input" id="newItemInput" type="text" placeholder="Add an item..." autocomplete="off" />
+        <button class="add-btn" onclick="addShoppingItem()">Add</button>
+      </div>
+    </div>
+
+    <!-- Calendar Tab -->
+    <div class="tab-panel hidden" id="panel-calendar">
+      <div class="section-title">Calendar</div>
+      <div class="week-grid" id="weekGrid"></div>
+      <div id="dayEvents">
+        <div class="empty-state">
+          <div class="empty-icon">📅</div>
+          <div class="empty-text">Select a day to see events</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bills Tab -->
+    <div class="tab-panel hidden" id="panel-bills">
+      <div class="section-title">Bills</div>
+      <div id="billsList">
+        <div class="loading">Loading bills...</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Tab bar -->
+  <nav class="tab-bar">
+    <button class="tab active" onclick="switchTab('dashboard')" id="tab-dashboard">
+      <span class="tab-icon">🏠</span>
+      Home
+    </button>
+    <button class="tab" onclick="switchTab('shopping')" id="tab-shopping">
+      <span class="tab-icon">🛒</span>
+      Shopping
+    </button>
+    <button class="tab" onclick="switchTab('calendar')" id="tab-calendar">
+      <span class="tab-icon">📅</span>
+      Calendar
+    </button>
+    <button class="tab" onclick="switchTab('bills')" id="tab-bills">
+      <span class="tab-icon">💳</span>
+      Bills
+    </button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+const state = {
+  householdId: null,
+  household: null,
+  members: [],
+  events: [],
+  allEvents: [],
+  shopping: [],
+  bills: [],
+  selectedDay: null,
+  currentTab: 'dashboard',
+};
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+async function init() {
+  // Get Telegram WebApp data
+  const tg = window.Telegram?.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+  }
+
+  // Extract household ID from URL or Telegram start_param
+  const urlParams = new URLSearchParams(window.location.search);
+  state.householdId = urlParams.get('householdId') ||
+    tg?.initDataUnsafe?.start_param ||
+    null;
+
+  // Set greeting
+  setGreeting(tg?.initDataUnsafe?.user?.first_name);
+
+  if (!state.householdId) {
+    document.getElementById('householdName').textContent = 'Not connected';
+    renderEmptyDashboard();
+    return;
+  }
+
+  await loadOverview();
+  renderWeekGrid();
+  await loadCalendar();
+  await loadShopping();
+  await loadBills();
+}
+
+// ── API helpers ───────────────────────────────────────────────────────────────
+async function apiFetch(url, options = {}) {
+  const tg = window.Telegram?.WebApp;
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(tg?.initData ? { 'Authorization': `tma ${tg.initData}` } : {}),
+    ...options.headers,
+  };
+  const res = await fetch(url, { ...options, headers });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+// ── Data loading ──────────────────────────────────────────────────────────────
+async function loadOverview() {
+  try {
+    const data = await apiFetch(`/api/household/${state.householdId}/overview`);
+    state.household = data.household;
+    state.members = data.members || [];
+    state.events = data.events || [];
+
+    document.getElementById('householdName').textContent = data.household?.name || '';
+    document.getElementById('eventCount').textContent = data.events?.length ?? 0;
+    document.getElementById('shoppingCount').textContent = data.shoppingCount ?? 0;
+    document.getElementById('billCount').textContent = data.nextBill ? '1+' : '0';
+
+    renderUpcomingEvents(data.events || []);
+  } catch (err) {
+    console.error('Overview error:', err);
+    document.getElementById('householdName').textContent = 'Error loading';
+  }
+}
+
+async function loadShopping() {
+  try {
+    const data = await apiFetch(`/api/shopping/${state.householdId}`);
+    state.shopping = data.items || [];
+    renderShoppingList();
+  } catch (err) {
+    console.error('Shopping error:', err);
+  }
+}
+
+async function loadCalendar() {
+  try {
+    const data = await apiFetch(`/api/calendar/${state.householdId}`);
+    state.allEvents = data.events || [];
+    renderWeekGrid();
+  } catch (err) {
+    console.error('Calendar error:', err);
+  }
+}
+
+async function loadBills() {
+  try {
+    const data = await apiFetch(`/api/bills/${state.householdId}`);
+    state.bills = data.bills || [];
+    renderBills();
+  } catch (err) {
+    console.error('Bills error:', err);
+  }
+}
+
+// ── Rendering ─────────────────────────────────────────────────────────────────
+function setGreeting(firstName) {
+  const hour = new Date().getHours();
+  let time = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greeting').textContent = firstName ? `${time}, ${firstName}` : time;
+  document.getElementById('greetingSub').textContent = "Here's what's happening";
+}
+
+function renderEmptyDashboard() {
+  document.getElementById('upcomingEvents').innerHTML = `
+    <div class="empty-state">
+      <div class="empty-icon">🔥</div>
+      <div class="empty-text">Open VESTA in Telegram to get started</div>
+    </div>`;
+}
+
+function renderUpcomingEvents(events) {
+  const container = document.getElementById('upcomingEvents');
+  if (!events.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text">Nothing on the calendar this week — enjoy the peace.</div></div>`;
+    return;
+  }
+  container.innerHTML = events.map(e => `
+    <div class="card">
+      <div class="card-label">${formatDate(e.event_date)}</div>
+      <div class="card-title">${escHtml(e.title)}</div>
+      ${e.event_time ? `<div class="card-meta">${formatTime(e.event_time)}</div>` : ''}
+      ${e.members?.name ? `<div class="card-meta">${escHtml(e.members.name)}</div>` : ''}
+    </div>`).join('');
+}
+
+function renderShoppingList() {
+  const container = document.getElementById('shoppingList');
+  const items = state.shopping;
+
+  if (!items.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">🛒</div><div class="empty-text">The shopping list is clear. Enjoy.</div></div>`;
+    return;
+  }
+
+  // Group by category
+  const groups = {};
+  items.forEach(item => {
+    const cat = item.category || 'general';
+    if (!groups[cat]) groups[cat] = [];
+    groups[cat].push(item);
+  });
+
+  let html = '';
+  for (const [cat, catItems] of Object.entries(groups)) {
+    html += `<div class="category-header">${escHtml(cat)}</div>`;
+    catItems.forEach(item => {
+      html += `
+        <div class="shopping-item ${item.is_purchased ? 'bought' : ''}" onclick="toggleShoppingItem('${item.id}', this)">
+          <div class="item-check">${item.is_purchased ? '✓' : ''}</div>
+          <div class="item-name">${escHtml(item.item)}</div>
+          ${item.quantity ? `<div class="item-qty">${escHtml(item.quantity)}</div>` : ''}
+        </div>`;
+    });
+  }
+  container.innerHTML = html;
+}
+
+function renderWeekGrid() {
+  const grid = document.getElementById('weekGrid');
+  const today = new Date();
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  let html = '';
+
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    const dateStr = d.toISOString().split('T')[0];
+    const isToday = d.toDateString() === today.toDateString();
+    const isSelected = state.selectedDay === dateStr;
+    const hasEvents = state.allEvents?.some(e => e.event_date === dateStr);
+
+    html += `
+      <div class="day-cell ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''}" onclick="selectDay('${dateStr}')">
+        <div class="day-name">${days[i]}</div>
+        <div class="day-num">${d.getDate()}</div>
+        ${hasEvents ? '<div class="event-dot"></div>' : ''}
+      </div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function renderDayEvents(dateStr) {
+  const container = document.getElementById('dayEvents');
+  const events = state.allEvents?.filter(e => e.event_date === dateStr) || [];
+
+  if (!events.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text">Nothing on for ${formatDate(dateStr)}</div></div>`;
+    return;
+  }
+
+  container.innerHTML = events.map(e => `
+    <div class="event-item">
+      <div class="event-time-col">${e.event_time ? formatTime(e.event_time) : 'All day'}</div>
+      <div class="event-details">
+        <div class="event-title">${escHtml(e.title)}</div>
+        ${e.description ? `<div class="event-meta">${escHtml(e.description)}</div>` : ''}
+        ${e.members?.name ? `<div class="event-meta">${escHtml(e.members.name)}</div>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+function renderBills() {
+  const container = document.getElementById('billsList');
+  const bills = state.bills;
+
+  if (!bills.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">💳</div><div class="empty-text">No bills due — all clear.</div></div>`;
+    return;
+  }
+
+  const today = new Date();
+  container.innerHTML = bills.map(bill => {
+    const dueDate = new Date(bill.due_date);
+    const daysLeft = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+    const statusClass = daysLeft < 0 ? 'overdue' : daysLeft <= 7 ? 'soon' : 'ok';
+    const dueText = daysLeft < 0 ? `${Math.abs(daysLeft)} days overdue` :
+                    daysLeft === 0 ? 'Due today' :
+                    daysLeft === 1 ? 'Due tomorrow' :
+                    `Due in ${daysLeft} days`;
+
+    return `
+      <div class="bill-item">
+        <div class="bill-status ${statusClass}"></div>
+        <div class="bill-info">
+          <div class="bill-name">${escHtml(bill.name)}</div>
+          <div class="bill-due">${dueText} · ${formatDate(bill.due_date)}</div>
+        </div>
+        ${bill.amount ? `<div class="bill-amount">$${parseFloat(bill.amount).toFixed(2)}</div>` : ''}
+        <button class="bill-pay-btn" onclick="payBill('${bill.id}', this)">Paid</button>
+      </div>`;
+  }).join('');
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  // Hide all panels
+  document.querySelectorAll('.tab-panel').forEach(p => {
+    p.classList.add('hidden');
+    p.classList.remove('active');
+  });
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+
+  // Show selected
+  const panel = document.getElementById(`panel-${tab}`);
+  if (panel) {
+    panel.classList.remove('hidden');
+    panel.classList.add('active');
+  }
+  const tabBtn = document.getElementById(`tab-${tab}`);
+  if (tabBtn) tabBtn.classList.add('active');
+
+  state.currentTab = tab;
+}
+
+function selectDay(dateStr) {
+  state.selectedDay = dateStr;
+  renderWeekGrid();
+  renderDayEvents(dateStr);
+}
+
+async function toggleShoppingItem(id, el) {
+  const isBought = el.classList.contains('bought');
+  if (isBought) return; // Already bought, no toggle back in MVP
+
+  try {
+    el.classList.add('bought');
+    el.querySelector('.item-check').textContent = '✓';
+    await apiFetch(`/api/shopping/bought/${id}`, { method: 'POST' });
+    showToast('Ticked off ✓');
+    // Update count
+    const item = state.shopping.find(i => i.id === id);
+    if (item) item.is_purchased = true;
+    document.getElementById('shoppingCount').textContent =
+      state.shopping.filter(i => !i.is_purchased).length;
+  } catch (err) {
+    console.error('Toggle error:', err);
+    el.classList.remove('bought');
+    showToast('Failed to update');
+  }
+}
+
+async function addShoppingItem() {
+  const input = document.getElementById('newItemInput');
+  const item = input.value.trim();
+  if (!item || !state.householdId) return;
+
+  try {
+    const data = await apiFetch('/api/shopping/add', {
+      method: 'POST',
+      body: JSON.stringify({ householdId: state.householdId, item }),
+    });
+    state.shopping.push(data.item);
+    input.value = '';
+    renderShoppingList();
+    document.getElementById('shoppingCount').textContent =
+      state.shopping.filter(i => !i.is_purchased).length;
+    showToast(`Added: ${item}`);
+  } catch (err) {
+    console.error('Add item error:', err);
+    showToast('Failed to add item');
+  }
+}
+
+async function payBill(id, btn) {
+  try {
+    btn.textContent = '✓';
+    btn.disabled = true;
+    await apiFetch(`/api/bills/paid/${id}`, { method: 'POST' });
+    state.bills = state.bills.filter(b => b.id !== id);
+    showToast('Marked as paid');
+    setTimeout(() => renderBills(), 600);
+  } catch (err) {
+    console.error('Pay bill error:', err);
+    showToast('Failed to update');
+    btn.textContent = 'Paid';
+    btn.disabled = false;
+  }
+}
+
+function openTelegram() {
+  const tg = window.Telegram?.WebApp;
+  if (tg) tg.close();
+}
+
+// ── Utilities ─────────────────────────────────────────────────────────────────
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr + 'T00:00:00');
+  return d.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+function formatTime(timeStr) {
+  if (!timeStr) return '';
+  const [h, m] = timeStr.split(':');
+  const hour = parseInt(h);
+  const ampm = hour >= 12 ? 'pm' : 'am';
+  const h12 = hour % 12 || 12;
+  return `${h12}:${m}${ampm}`;
+}
+
+function escHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ── Add item on Enter ─────────────────────────────────────────────────────────
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && state.currentTab === 'shopping') addShoppingItem();
+});
+
+// ── Start ─────────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>

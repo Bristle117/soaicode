@@ -1,0 +1,16 @@
+{
+  "name": "VESTA",
+  "short_name": "VESTA",
+  "description": "Household AI Operations Manager",
+  "start_url": "/app",
+  "display": "standalone",
+  "background_color": "#1E1712",
+  "theme_color": "#C4714A",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
